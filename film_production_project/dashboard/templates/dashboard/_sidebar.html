@@ -1,0 +1,20 @@
+
+{% url 'dashboard' as dashboard_url %}
+{% with request.resolver_match.url_name as url_name %}
+<aside id="sidebar" class="bg-gray-800 w-64 flex flex-col transition-all duration-300 shadow-lg">
+    <div class="flex items-center justify-center h-20 border-b border-gray-700">
+        <i class="lucide-film text-blue-400 text-4xl"></i>
+        <h1 id="sidebar-title" class="text-2xl font-bold ml-2 transition-opacity duration-200">CineSync AI</h1>
+    </div>
+    <nav class="flex-1 px-4 py-4 space-y-2">
+        <a href="{% url 'dashboard' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'dashboard' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-briefcase"></i><span class="ml-3 sidebar-text">Dashboard</span></a>
+        <a href="{% url 'pre_production' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'pre_production' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-gantt-chart-square"></i><span class="ml-3 sidebar-text">Pre-production</span></a>
+        <a href="{% url 'production' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'production' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-clapperboard"></i><span class="ml-3 sidebar-text">Production</span></a>
+        <a href="{% url 'post_production' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'post_production' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-film"></i><span class="ml-3 sidebar-text">Post-production</span></a>
+        <a href="{% url 'distribution' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'distribution' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-video"></i><span class="ml-3 sidebar-text">Distribution</span></a>
+        <a href="{% url 'finance' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'finance' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-dollar-sign"></i><span class="ml-3 sidebar-text">Finance</span></a>
+        <a href="{% url 'hr' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'hr' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-users"></i><span class="ml-3 sidebar-text">HR</span></a>
+        <a href="{% url 'admin_panel' %}" class="w-full flex items-center py-3 px-4 rounded-lg t {% if url_name == 'admin_panel' %}bg-blue-500 text-white shadow-md{% else %}hover:bg-gray-700{% endif %}"><i class="lucide-settings"></i><span class="ml-3 sidebar-text">Admin</span></a>
+    </nav>
+</aside>
+{% endwith %}

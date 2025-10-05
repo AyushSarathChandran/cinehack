@@ -1,0 +1,28 @@
+{% extends 'dashboard/_base.html' %}
+
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-white">Pre-production Checklist</h2>
+        <button onclick="openModal('addPreProduction')" class="flex items-center bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg">
+            <i class="lucide-plus-circle w-5 h-5 mr-2"></i> Add Checklist Item
+        </button>
+    </div>
+    <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+        {% if items %}
+            <ul class="space-y-3">
+                {% for item in items %}
+                <li class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                    <span class="text-white">{{ item.name }}</span>
+                    {% if item.status == 'Completed' %}<span class="px-2 py-1 rounded-full text-xs bg-green-500 text-white">{{ item.status }}</span>
+                    {% elif item.status == 'In Progress' %}<span class="px-2 py-1 rounded-full text-xs bg-yellow-500 text-black">{{ item.status }}</span>
+                    {% else %}<span class="px-2 py-1 rounded-full text-xs bg-red-500 text-white">{{ item.status }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="text-center py-10 text-gray-400">No pre-production items have been added yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

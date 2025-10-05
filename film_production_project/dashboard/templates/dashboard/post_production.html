@@ -1,0 +1,27 @@
+{% extends 'dashboard/_base.html' %}
+
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-white">Post-production Progress</h2>
+        <button onclick="openModal('addPostProduction')" class="flex items-center bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg">
+            <i class="lucide-plus-circle w-5 h-5 mr-2"></i> Add/Update Task
+        </button>
+    </div>
+    {% if tasks %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for task in tasks %}
+            <div class="bg-gray-800 p-4 rounded-lg text-center shadow-lg">
+                <h3 class="font-semibold text-gray-300">{{ task.name }}</h3>
+                <p class="text-2xl font-bold text-white my-2">{{ task.progress }}%</p>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                    <div class="bg-purple-500 h-2.5 rounded-full" style="width: {{ task.progress }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-center py-10 text-gray-400">No post-production tasks have been added yet.</div>
+    {% endif %}
+</div>
+{% endblock %}
