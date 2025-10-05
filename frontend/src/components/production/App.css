@@ -54,6 +54,7 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+  color: black;
 }
 
 .header h1 {
@@ -408,4 +409,68 @@ body {
 
 .scene-block.lunch-block {
   color: #000000;
+}
+
+/* --- UPDATED Progress Bar & Button Styles --- */
+
+/* Updated Progress Bar */
+.progress-bar-container {
+  margin: 16px 0;
+  background-color: #e4e6eb; /* Lighter background */
+  border-radius: 20px;       /* Fully rounded ends */
+  height: 12px;              /* Slimmer bar */
+  overflow: hidden;
+}
+
+.progress-bar {
+  background-image: linear-gradient(45deg, #31a24c, #4ade80); /* Green gradient */
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.5s ease-in-out;
+}
+
+/* NEW Status Toggle Buttons */
+.status-toggle {
+  margin-top: 16px;
+  display: flex;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.toggle-option {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background-color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: #555;
+  transition: all 0.2s ease-in-out;
+}
+
+.toggle-option:first-child {
+  border-right: 1px solid #ddd;
+}
+
+.toggle-option.active {
+  color: white;
+}
+
+/* Active state for 'Complete' */
+.toggle-option.active:first-child {
+  background-color: var(--accent-green);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Active state for 'Incomplete' */
+.toggle-option.active:last-child {
+  background-color: var(--accent-orange);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.toggle-option:not(.active):hover {
+  background-color: #f5f5f5;
 }

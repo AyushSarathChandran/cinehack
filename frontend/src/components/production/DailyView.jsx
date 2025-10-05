@@ -2,11 +2,16 @@
 import React from 'react';
 import DayCard from './DayCard';
 
-const DailyView = ({ scheduleData, onSelectDay }) => {
+const DailyView = ({ scheduleData, onSelectDay, onStatusChange }) => {
   return (
     <div className="scroll-container">
       {scheduleData.map(day => (
-        <DayCard key={day.id} dayData={day} onSelect={onSelectDay} />
+        <DayCard 
+          key={day.id} 
+          dayData={day} 
+          onSelect={onSelectDay} 
+          onStatusChange={onStatusChange} 
+        />
       ))}
     </div>
   );

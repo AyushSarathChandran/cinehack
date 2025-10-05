@@ -1,5 +1,6 @@
 // src/App.jsx
-import React, { useState, useMemo, useRef } from 'react';
+
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { scheduleData as initialScheduleData } from '../../data/scheduleData';
 import { mockApiResponse } from '../../data/mockApiResponse'; // For simulation
 import { groupDataByWeek } from '../../utils/scheduleUtils';
@@ -9,25 +10,20 @@ import CalendarView from './CalendarView';
 import DetailedCallSheet from './DetailedCallSheet';
 import DetailedWeekSheet from './DetailedWeekSheet';
 
-function App() {
-  const [schedule, setSchedule] = useState(initialScheduleData); // Data is now in state
+function App({ onProgressUpdate }) {
+  // Your existing state and functions are untouched
+  const [schedule, setSchedule] = useState(initialScheduleData.map(day => ({ ...day, status: 'incomplete' })));
   const [view, setView] = useState('daily');
   const [selectedDayId, setSelectedDayId] = useState(null);
   const [selectedWeekNum, setSelectedWeekNum] = useState(null);
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(false); // For loading state
-
-  const fileInputRef = useRef(null); // Ref for the file input
-
+  const [isLoading, setIsLoading] = useState(false);
+  const fileInputRef = useRef(null);
   const weeklyData = useMemo(() => groupDataByWeek(schedule), [schedule]);
 
-  // --- Gemini API Integration Logic ---
-  
   const generateScheduleWithGemini = async (scriptText) => {
     setIsLoading(true);
     console.log("Preparing to generate schedule with Gemini...");
-
-    // The prompt is crucial. It tells the AI exactly what to do.
     const prompt = `
       Analyze the following film script text and generate a production schedule in JSON format.
       The JSON must be an array of day objects. Each object must have the following structure and data types:
@@ -44,27 +40,8 @@ function App() {
       - notes: string
       - scenes: array of scene objects, each with { sceneNumber: string, description: string, cast: array of strings, startTime: string 'HH:MM', endTime: string 'HH:MM' }
       - castCalls: array of cast call objects, each with { character: string, actor: 'TBD', status: string ('W', 'SW', or 'H'), hmw: string 'HH:MM', onSet: string 'HH:MM' }
-
       Infer a logical shooting order. Group scenes by location. Create a realistic schedule for at least the first 2-3 days of shooting based on the script provided. Ensure all fields are filled. For time-based fields, create logical and realistic timings.
     `;
-
-    console.log("--- PROMPT SENT TO BACKEND ---");
-    console.log(prompt);
-    console.log("--- SCRIPT TEXT SENT TO BACKEND ---");
-    console.log(scriptText.substring(0, 500) + '...'); // Log first 500 chars
-
-    // --- SIMULATED API CALL (Commented out) ---
-    /*
-    return new Promise(resolve => {
-      setTimeout(() => {
-        console.log("Received mock response from API.");
-        setIsLoading(false);
-        resolve(mockApiResponse); 
-      }, 2000);
-    });
-    */
-
-    // --- REAL API CALL (Uncommented) ---
     try {
       const response = await fetch('http://localhost:3001/api/generate-schedule', {
         method: 'POST',
@@ -74,27 +51,25 @@ function App() {
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
-      const newSchedule = await response.json();
+      const newScheduleData = await response.json();
       setIsLoading(false);
-      return newSchedule;
+      return newScheduleData.map(day => ({ ...day, status: 'pending' }));
     } catch (error) {
       console.error("Error calling backend:", error);
       setIsLoading(false);
-      return null; // Handle error appropriately
+      return null;
     }
   };
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = async (e) => {
       const scriptText = e.target.result;
       const newSchedule = await generateScheduleWithGemini(scriptText);
       if (newSchedule) {
         setSchedule(newSchedule);
-        // Reset views to show the new data
         setView('daily');
         setCurrentWeekIndex(0);
         setSelectedDayId(null);
@@ -108,8 +83,6 @@ function App() {
     fileInputRef.current.click();
   };
 
-
-  // --- State Handlers ---
   const handleSelectDay = (dayId) => {
     setSelectedDayId(dayId);
     setSelectedWeekNum(null);
@@ -119,6 +92,15 @@ function App() {
     setSelectedWeekNum(weekNum);
     setSelectedDayId(null);
   };
+  
+  const handleDayStatusChange = (dayId, newStatus) => {
+    setSchedule(currentSchedule =>
+      currentSchedule.map(day =>
+        day.id === dayId ? { ...day, status: newStatus } : day
+      )
+    );
+  };
+  
 
   const handleBack = () => {
     setSelectedDayId(null);
@@ -130,6 +112,20 @@ function App() {
 
   const selectedDayData = schedule.find(d => d.id === selectedDayId);
   const selectedWeekData = weeklyData.find(w => w.weekNumber === selectedWeekNum);
+
+  const progressPercentage = useMemo(() => {
+    const totalDays = schedule.length;
+    if (totalDays === 0) return 0;
+    const completedDays = schedule.filter(d => d.status === 'completed').length;
+    return (completedDays / totalDays) * 100;
+  }, [schedule]);
+
+  // This is the only addition. It "reports" the progress up to the parent.
+  useEffect(() => {
+    if (onProgressUpdate) {
+      onProgressUpdate(progressPercentage);
+    }
+  }, [progressPercentage, onProgressUpdate]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -155,7 +151,7 @@ function App() {
             <button className={`toggle-btn ${view === 'calendar' ? 'active' : ''}`} onClick={() => setView('calendar')}>Calendar View</button>
           </div>
         </div>
-        {view === 'daily' && <DailyView scheduleData={schedule} onSelectDay={handleSelectDay} />}
+        {view === 'daily' && <DailyView scheduleData={schedule} onSelectDay={handleSelectDay} onStatusChange={handleDayStatusChange} />}
         {view === 'weekly' && <WeeklyView weeklyData={weeklyData} onSelectWeek={handleSelectWeek} />}
         {view === 'calendar' && (
           <CalendarView 

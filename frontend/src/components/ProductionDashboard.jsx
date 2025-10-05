@@ -1,10 +1,12 @@
-import React from "react";
-import App from "./production/App.jsx"; // adjust if renamed
+// src/components/ProductionDashboard.jsx
 
-const ProductionDashboard = () => {
+import React from "react";
+import App from "./production/App.jsx"; 
+
+const ProductionDashboard = ({ onProgressUpdate }) => {
   return (
-    <div style={{ padding: "20px", backgroundColor: "#0d0d0d", minHeight: "100vh" }}>
-      <App />
+    <div>
+      <App onProgressUpdate={onProgressUpdate} />
     </div>
   );
 };

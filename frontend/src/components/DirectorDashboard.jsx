@@ -1,3 +1,5 @@
+// DirectorDashboard.jsx
+
 import React, { useState } from "react";
 import ProductionDashboard from "./ProductionDashboard.jsx";
 
@@ -10,7 +12,15 @@ const SUBTLE_TEXT = "rgba(255, 255, 255, 0.6)";
 const DirectorDashboard = () => {
   const [showProduction, setShowProduction] = useState(false);
 
-  // --- Scene data with checkbox status ---
+  // --- 1. ADD a new state to store the REAL progress from the production component ---
+  const [realProgress, setRealProgress] = useState(0);
+
+  // --- 2. ADD the function that will listen for progress updates ---
+  const handleProgressUpdate = (progress) => {
+    setRealProgress(progress);
+  };
+
+  // --- Your original scene data is NOT DELETED ---
   const [scenes, setScenes] = useState([
     { id: 1, day: "Day 1", completed: false },
     { id: 2, day: "Day 2", completed: false },
@@ -18,7 +28,7 @@ const DirectorDashboard = () => {
     { id: 4, day: "Day 4", completed: false },
   ]);
 
-  // --- Post-production progress data ---
+  // --- Your original post-production data is NOT DELETED ---
   const postProgress = [
     { stage: "Editing", progress: 70, status: "in-progress" },
     { stage: "Sound Mixing", progress: 40, status: "in-progress" },
@@ -26,6 +36,7 @@ const DirectorDashboard = () => {
     { stage: "VFX & Final Review", progress: 0, status: "pending" },
   ];
 
+  // --- Your original functions are NOT DELETED ---
   const getStatusColor = (status) => {
     switch (status) {
       case "complete":
@@ -37,7 +48,6 @@ const DirectorDashboard = () => {
     }
   };
 
-  // --- Handle checkbox toggle ---
   const toggleScene = (id) => {
     setScenes((prev) =>
       prev.map((scene) =>
@@ -46,7 +56,7 @@ const DirectorDashboard = () => {
     );
   };
 
-  // --- Calculate overall progress dynamically based on scenes ---
+  // --- Your original progress calculation is NOT DELETED (it just won't be used for the main bar) ---
   const totalProgress =
     ((scenes.filter((s) => s.completed).length / scenes.length) * 100).toFixed(
       0
@@ -93,60 +103,33 @@ const DirectorDashboard = () => {
       {/* ✅ Overall Progress Bar */}
       <div style={{ ...cardStyle, marginBottom: "30px" }}>
         <h2>Overall Progress</h2>
-        <p style={{ color: SUBTLE_TEXT }}>{totalProgress}% Complete</p>
-        <div
-          style={{
-            height: "10px",
-            width: "100%",
-            background: "rgba(255,255,255,0.1)",
-            borderRadius: "8px",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              width: `${totalProgress}%`,
-              height: "100%",
-              background: "#00cc66",
-              transition: "width 0.4s ease-in-out",
-            }}
-          />
+        {/* --- 3. EDIT this line to use the new 'realProgress' state --- */}
+        <p style={{ color: SUBTLE_TEXT }}>{Math.round(realProgress)}% Complete</p>
+        <div style={{ height: "10px", width: "100%", background: "rgba(255,255,255,0.1)", borderRadius: "8px", overflow: "hidden" }}>
+          {/* --- 4. EDIT this line to use the new 'realProgress' state --- */}
+          <div style={{ width: `${realProgress}%`, height: "100%", background: "#00cc66", transition: "width 0.4s ease-in-out" }} />
         </div>
       </div>
 
       {/* 🎥 Production Section */}
       <div style={{ ...cardStyle, marginBottom: "30px" }}>
         <h2>Production & Preproduction Part</h2>
-        <button
-          style={buttonStyle}
-          onClick={() => setShowProduction((prev) => !prev)}
-        >
+        <button style={buttonStyle} onClick={() => setShowProduction((prev) => !prev)}>
           {showProduction ? "Hide" : "View"} Production Schedule 📅
         </button>
 
         {showProduction && (
           <div style={{ marginTop: "30px" }}>
-            <ProductionDashboard />
-
-            {/* 🎬 Scene Checklist */}
+            {/* --- 5. EDIT this line to pass the listener function down --- */}
+            <ProductionDashboard onProgressUpdate={handleProgressUpdate} />
+            
+            {/* Your original Scene Checklist is NOT DELETED */}
             <div style={{ ...cardStyle, marginTop: "20px" }}>
               <h2>Scene Progress 📋</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 {scenes.map((scene) => (
-                  <label
-                    key={scene.id}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={scene.completed}
-                      onChange={() => toggleScene(scene.id)}
-                    />
+                  <label key={scene.id} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+                    <input type="checkbox" checked={scene.completed} onChange={() => toggleScene(scene.id)} />
                     <span style={{ fontWeight: 600 }}>{scene.day}</span>
                   </label>
                 ))}
@@ -156,93 +139,30 @@ const DirectorDashboard = () => {
         )}
       </div>
 
-      {/* 🎞️ Post-Production Notes */}
+      {/* Your other sections are NOT DELETED */}
       <div style={{ ...cardStyle, marginBottom: "30px" }}>
         <h2>Add Notes</h2>
-        <textarea
-          placeholder="Add notes for post-production team..."
-          style={{
-            width: "100%",
-            minHeight: "100px",
-            background: "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "8px",
-            color: TEXT_COLOR,
-            fontFamily: FONT_FAMILY,
-            padding: "10px",
-          }}
-        />
-        <button
-          style={{ ...buttonStyle, marginTop: "10px" }}
-          onClick={() => alert("Notes submitted to post-production team.")}
-        >
+        <textarea placeholder="Add notes for post-production team..." style={{ width: "100%", minHeight: "100px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: TEXT_COLOR, fontFamily: FONT_FAMILY, padding: "10px" }} />
+        <button style={{ ...buttonStyle, marginTop: "10px" }} onClick={() => alert("Notes submitted to post-production team.")}>
           Submit Notes 📤
         </button>
       </div>
-
-      {/* 🎬 Post-Production Tracking */}
+      
       <div style={{ ...cardStyle, marginBottom: "30px" }}>
         <h2 style={{ marginBottom: "20px" }}>Post-Production Tracking 🎞️</h2>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-            gap: "20px",
-          }}
-        >
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px" }}>
           {postProgress.map((stage) => (
-            <div
-              key={stage.stage}
-              style={{
-                padding: "15px",
-                borderRadius: "10px",
-                background: "rgba(255,255,255,0.05)",
-                borderLeft: `5px solid ${getStatusColor(stage.status)}`,
-              }}
-            >
-              <p
-                style={{
-                  margin: "0 0 10px 0",
-                  color: TEXT_COLOR,
-                  fontWeight: 600,
-                }}
-              >
+            <div key={stage.stage} style={{ padding: "15px", borderRadius: "10px", background: "rgba(255,255,255,0.05)", borderLeft: `5px solid ${getStatusColor(stage.status)}` }}>
+              <p style={{ margin: "0 0 10px 0", color: TEXT_COLOR, fontWeight: 600 }}>
                 {stage.stage}
-                <span
-                  style={{
-                    float: "right",
-                    fontWeight: 700,
-                    color: getStatusColor(stage.status),
-                  }}
-                >
+                <span style={{ float: "right", fontWeight: 700, color: getStatusColor(stage.status) }}>
                   {stage.progress}%
                 </span>
               </p>
-              <div
-                style={{
-                  height: "6px",
-                  background: ACCENT_COLOR,
-                  borderRadius: "3px",
-                }}
-              >
-                <div
-                  style={{
-                    width: `${stage.progress}%`,
-                    height: "100%",
-                    background: getStatusColor(stage.status),
-                    borderRadius: "3px",
-                  }}
-                />
+              <div style={{ height: "6px", background: ACCENT_COLOR, borderRadius: "3px" }}>
+                <div style={{ width: `${stage.progress}%`, height: "100%", background: getStatusColor(stage.status), borderRadius: "3px" }} />
               </div>
-              <span
-                style={{
-                  fontSize: "0.85rem",
-                  color: SUBTLE_TEXT,
-                  marginTop: "8px",
-                  display: "block",
-                }}
-              >
+              <span style={{ fontSize: "0.85rem", color: SUBTLE_TEXT, marginTop: "8px", display: "block" }}>
                 Status: {stage.status.replace("-", " ").toUpperCase()}
               </span>
             </div>
